@@ -80,7 +80,7 @@ def _fetch_switch_logs(
     username = switch.get("username", default_username)
     password = switch.get("password", default_password)
 
-    session_buf = io.StringIO()
+    session_buf = io.BytesIO()
     device_params: dict[str, Any] = {
         "device_type": device_type,
         "host": ip,
@@ -115,7 +115,8 @@ def _fetch_switch_logs(
         }
     except Exception as exc:
         fallback = switch.get("fallback_name") or f"IDF12.{index}"
-        transcript = session_buf.getvalue().replace(password, "***") if password else session_buf.getvalue()
+        raw_transcript = session_buf.getvalue().decode("utf-8", errors="replace")
+        transcript = raw_transcript.replace(password, "***") if password else raw_transcript
         last_line = next((ln.strip() for ln in reversed(transcript.splitlines()) if ln.strip()), "")
         detail = f"{exc} (last output: {last_line!r})" if last_line else str(exc)
         return {
