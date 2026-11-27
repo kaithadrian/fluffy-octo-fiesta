@@ -98,3 +98,52 @@ curl -X POST -H "X-API-Key: YOUR_API_KEY" "http://localhost:8000/run?config=swit
 curl -H "X-API-Key: YOUR_API_KEY" http://localhost:8000/latest
 curl -H "X-API-Key: YOUR_API_KEY" http://localhost:8000/latest/text
 ```
+
+## Running as a Service
+
+### Linux (`systemd`)
+
+Create `/etc/systemd/system/switch-logs.service` (update `User` and paths to match your deployment directory):
+
+```ini
+[Unit]
+Description=Switch Logs API
+After=network.target
+
+[Service]
+Type=simple
+User=your_user
+WorkingDirectory=/opt/switch_logs
+ExecStart=/opt/switch_logs/.venv/bin/uvicorn api:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Enable and start the service:
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now switch-logs
+sudo systemctl status switch-logs
+```
+
+View logs:
+```bash
+journalctl -u switch-logs -f
+```
+
+### Windows (`NSSM` or Task Scheduler)
+
+Using [NSSM](https://nssm.cc/) in an elevated `cmd` prompt:
+```cmd
+nssm install SwitchLogs "C:\path\to\switch_logs\.venv\Scripts\python.exe" "-m uvicorn api:app --host 0.0.0.0 --port 8000"
+nssm set SwitchLogs AppDirectory "C:\path\to\switch_logs"
+nssm start SwitchLogs
+```
+
+Or using Windows Task Scheduler (`schtasks`) to start at boot:
+```cmd
+schtasks /Create /TN "SwitchLogsAPI" /SC ONSTART /RU SYSTEM /TR "cmd /c cd /d C:\path\to\switch_logs && .venv\Scripts\python.exe -m uvicorn api:app --host 0.0.0.0 --port 8000"
+```
