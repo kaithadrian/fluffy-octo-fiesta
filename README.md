@@ -14,9 +14,19 @@ Concurrent Cisco IOS switch log collector with a CLI script and a FastAPI servic
 ## Requirements
 
 - Python 3.13+ (tested on Python 3.14)
-- Install dependencies:
+- Create a virtual environment and install dependencies:
 
+Linux (`bash`):
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Windows (`cmd`):
+```cmd
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
