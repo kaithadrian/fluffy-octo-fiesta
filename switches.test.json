@@ -1,0 +1,16 @@
+{
+  "switches": [
+    {
+      "ip": "172.16.1.49",
+      "device_type": "cisco_ios_telnet",
+      "group": "Data Center",
+      "fallback_name": "IDF12.1"
+    },
+    {
+      "ip": "172.16.1.201",
+      "device_type": "cisco_ios_telnet",
+      "group": "MDF",
+      "fallback_name": "MDF 1"
+    }
+  ]
+}

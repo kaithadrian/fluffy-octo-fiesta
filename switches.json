@@ -1,0 +1,70 @@
+{
+  "switches": [
+    {
+      "ip": "172.16.1.49",
+      "device_type": "cisco_ios_telnet",
+      "group": "Data Center",
+      "fallback_name": "IDF12.1"
+    },
+    {
+      "ip": "172.16.1.39",
+      "device_type": "cisco_ios_telnet",
+      "group": "Data Center",
+      "fallback_name": "IDF12.2"
+    },
+    {
+      "ip": "172.16.1.124",
+      "device_type": "cisco_ios_telnet",
+      "group": "Data Center",
+      "fallback_name": "IDF12.4"
+    },
+    {
+      "ip": "172.16.1.70",
+      "device_type": "cisco_ios_telnet",
+      "group": "Data Center",
+      "fallback_name": "IDF12.5"
+    },
+    {
+      "ip": "172.16.1.205",
+      "device_type": "cisco_ios_telnet",
+      "group": "Data Center",
+      "fallback_name": "IDF12.6"
+    },
+    {
+      "ip": "172.16.1.72",
+      "device_type": "cisco_ios_telnet",
+      "group": "Data Center",
+      "fallback_name": "IDF12.7"
+    },
+    {
+      "ip": "172.16.1.211",
+      "device_type": "cisco_ios_telnet",
+      "group": "Data Center",
+      "fallback_name": "IDF12.8"
+    },
+    {
+      "ip": "172.16.1.212",
+      "device_type": "cisco_ios_telnet",
+      "group": "Data Center",
+      "fallback_name": "IDF12.9"
+    },
+    {
+      "ip": "172.16.1.201",
+      "device_type": "cisco_ios_telnet",
+      "group": "MDF",
+      "fallback_name": "MDF 1"
+    },
+    {
+      "ip": "172.16.1.202",
+      "device_type": "cisco_ios_telnet",
+      "group": "MDF",
+      "fallback_name": "MDF 2"
+    },
+    {
+      "ip": "172.16.1.150",
+      "device_type": "cisco_ios_telnet",
+      "group": "MDF",
+      "fallback_name": "MDF 3"
+    }
+  ]
+}

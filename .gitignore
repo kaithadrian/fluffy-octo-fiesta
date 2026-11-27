@@ -1,0 +1,11 @@
+# Secrets and runtime state
+credentials.json
+latest_result.json
+.env
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
