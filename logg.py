@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from concurrent.futures import ThreadPoolExecutor
+import io
 import json
 import os
 from pathlib import Path
@@ -7,11 +8,34 @@ import sys
 from typing import Any
 
 from netmiko import ConnectHandler
+from netmiko.cisco.cisco_ios import CiscoIosTelnet
 
 DEFAULT_CONFIG_PATH = Path(__file__).with_name("switches.json")
 DEFAULT_CREDENTIALS_PATH = Path(__file__).with_name("credentials.json")
 DEFAULT_TIMEOUT = 10
 LOG_TAIL_LINES = 10
+
+
+class _SafeCiscoIosTelnet(CiscoIosTelnet):
+    """Cisco IOS Telnet driver that only matches actual username prompts, not banner text."""
+
+    def telnet_login(
+        self,
+        pri_prompt_terminator: str = r"\#\s*$",
+        alt_prompt_terminator: str = r">\s*$",
+        username_pattern: str = r"(?m)(?:user|username|login|user name)\s*:\s*$",
+        pwd_pattern: str = r"assword",
+        delay_factor: float = 1.0,
+        max_loops: int = 20,
+    ) -> str:
+        return super().telnet_login(
+            pri_prompt_terminator=pri_prompt_terminator,
+            alt_prompt_terminator=alt_prompt_terminator,
+            username_pattern=username_pattern,
+            pwd_pattern=pwd_pattern,
+            delay_factor=delay_factor,
+            max_loops=max_loops,
+        )
 
 
 def load_switches(config_path: str | Path = DEFAULT_CONFIG_PATH) -> list[dict[str, Any]]:
@@ -56,6 +80,7 @@ def _fetch_switch_logs(
     username = switch.get("username", default_username)
     password = switch.get("password", default_password)
 
+    session_buf = io.StringIO()
     device_params: dict[str, Any] = {
         "device_type": device_type,
         "host": ip,
@@ -64,10 +89,16 @@ def _fetch_switch_logs(
         "secret": password,
         "timeout": timeout,
         "conn_timeout": timeout,
+        "session_log": session_buf,
     }
 
     try:
-        with ConnectHandler(**device_params) as conn:
+        conn_ctx = (
+            _SafeCiscoIosTelnet(**device_params)
+            if device_type == "cisco_ios_telnet"
+            else ConnectHandler(**device_params)
+        )
+        with conn_ctx as conn:
             if device_type.startswith("cisco_ios") and password:
                 conn.enable()
             device = conn.base_prompt or switch.get("fallback_name") or ip
@@ -84,13 +115,16 @@ def _fetch_switch_logs(
         }
     except Exception as exc:
         fallback = switch.get("fallback_name") or f"IDF12.{index}"
+        transcript = session_buf.getvalue().replace(password, "***") if password else session_buf.getvalue()
+        last_line = next((ln.strip() for ln in reversed(transcript.splitlines()) if ln.strip()), "")
+        detail = f"{exc} (last output: {last_line!r})" if last_line else str(exc)
         return {
             "ip": ip,
             "device": fallback,
             "group": group,
             "ok": False,
-            "logs": [f"ERROR: {exc}"],
-            "error": str(exc),
+            "logs": [f"ERROR: {detail}"],
+            "error": detail,
         }
 
 
